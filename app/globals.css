@@ -1,26 +1,204 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #000000;
+  --foreground: #e5f7ff;
+  --font-ui: Arial, Helvetica, sans-serif;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-ui);
+  --font-mono: var(--font-digital);
+  --font-display: var(--font-orbitron);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
 }
 
+html,
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-ui), Arial, Helvetica, sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+.cyber-screen {
+  isolation: isolate;
+  min-height: 100svh;
+  overflow: hidden;
+  position: relative;
+  background: #000000;
+}
+
+.cyber-screen::before {
+  animation: grid-drift 24s linear infinite;
+  background-image:
+    linear-gradient(rgba(34, 211, 238, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16, 185, 129, 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+  content: "";
+  inset: -48px;
+  opacity: 0.12;
+  pointer-events: none;
+  position: fixed;
+  z-index: 0;
+}
+
+.cyber-screen::after {
+  animation: scanline-roll 8s linear infinite;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.035) 0,
+      rgba(255, 255, 255, 0.035) 1px,
+      transparent 1px,
+      transparent 5px
+    );
+  content: "";
+  inset: 0;
+  mix-blend-mode: screen;
+  opacity: 0.25;
+  pointer-events: none;
+  position: fixed;
+  z-index: 1;
+}
+
+.cyber-content {
+  position: relative;
+  z-index: 2;
+}
+
+.focus-flash-overlay {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 42, 42, 0.9), transparent 24rem),
+    radial-gradient(circle at 50% 50%, rgba(255, 0, 0, 0.36), transparent 44rem),
+    linear-gradient(rgba(255, 0, 0, 0), rgba(255, 0, 0, 0));
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  position: fixed;
+  z-index: 1;
+}
+
+.focus-flash-overlay::before {
+  background-image:
+    linear-gradient(rgba(255, 160, 160, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 32, 32, 0.18) 1px, transparent 1px);
+  background-size: 36px 36px;
+  content: "";
+  inset: 0;
+  opacity: 0.28;
+  position: absolute;
+}
+
+.focus-flash-overlay.is-active {
+  animation: focusFlash var(--focus-flash-duration, 5s) ease-out forwards;
+}
+
+.timer-glyph {
+  font-family: var(--font-dseg7), monospace !important;
+  font-variant-numeric: tabular-nums;
+  text-rendering: geometricPrecision;
+}
+
+@keyframes grid-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(48px, 48px, 0);
+  }
+}
+
+@keyframes scanline-roll {
+  from {
+    background-position: 0 0;
+  }
+
+  to {
+    background-position: 0 120px;
+  }
+}
+
+@keyframes focusFlash {
+  0% {
+    opacity: 0;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(255, 0, 0, 0), transparent 24rem),
+      radial-gradient(circle at 50% 50%, rgba(255, 0, 0, 0), transparent 44rem),
+      rgba(255, 0, 0, 0);
+  }
+
+  8% {
+    opacity: 1;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(255, 44, 44, 0.95), transparent 24rem),
+      radial-gradient(circle at 50% 50%, rgba(255, 0, 0, 0.62), transparent 44rem),
+      rgba(255, 0, 0, 0.35);
+    box-shadow: inset 0 0 140px rgba(255, 0, 0, 0.88);
+  }
+
+  20% {
+    opacity: 0.85;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(255, 30, 30, 0.45), transparent 28rem),
+      radial-gradient(circle at 50% 50%, rgba(255, 120, 120, 0.22), transparent 50rem),
+      rgba(255, 0, 0, 0.2);
+  }
+
+  45% {
+    opacity: 0.65;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(255, 70, 70, 0.55), transparent 30rem),
+      radial-gradient(circle at 50% 50%, rgba(255, 0, 0, 0.2), transparent 48rem),
+      rgba(255, 0, 0, 0.12);
+  }
+
+  100% {
+    opacity: 0;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(255, 0, 0, 0), transparent 24rem),
+      radial-gradient(circle at 50% 50%, rgba(255, 0, 0, 0), transparent 44rem),
+      rgba(255, 0, 0, 0);
+    box-shadow: inset 0 0 0 rgba(255, 0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cyber-screen::before,
+  .cyber-screen::after,
+  .focus-flash-overlay {
+    animation: none;
+  }
+
+  .focus-flash-overlay.is-active {
+    background:
+      radial-gradient(circle at 50% 50%, rgba(255, 0, 0, 0.24), transparent 36rem),
+      rgba(255, 0, 0, 0.1);
+    box-shadow: inset 0 0 80px rgba(255, 0, 0, 0.34);
+    opacity: 1;
+  }
 }
