@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   buildWarningMarks,
-  formatDuration,
+  formatSignedDuration,
   getProgressPercent,
   getTimerPhase,
   minutesToMs,
@@ -75,9 +75,8 @@ export function useCountdownTimer(
       return remainingAtRunStartRef.current;
     }
 
-    return Math.max(
-      remainingAtRunStartRef.current - (Date.now() - runStartedAtRef.current),
-      0,
+    return (
+      remainingAtRunStartRef.current - (Date.now() - runStartedAtRef.current)
     );
   }, []);
 
@@ -131,7 +130,7 @@ export function useCountdownTimer(
   }, [clearTriggeredWarnings, totalDurationMs]);
 
   const pause = useCallback(() => {
-    if (status !== "running") {
+    if (status !== "running" && status !== "overtime") {
       return;
     }
 
@@ -144,7 +143,7 @@ export function useCountdownTimer(
   }, [readRunningRemaining, status]);
 
   const resume = useCallback(() => {
-    if (status !== "paused" || remainingMs <= 0) {
+    if (status !== "paused") {
       return;
     }
 
@@ -215,7 +214,7 @@ export function useCountdownTimer(
   }, [settings.focusFlashEnabled]);
 
   useEffect(() => {
-    if (status !== "running") {
+    if (status !== "running" && status !== "overtime") {
       return;
     }
 
@@ -226,10 +225,8 @@ export function useCountdownTimer(
       previousRemainingRef.current = currentRemainingMs;
       setRemainingMs(currentRemainingMs);
 
-      if (currentRemainingMs <= 0) {
-        remainingAtRunStartRef.current = 0;
-        runStartedAtRef.current = 0;
-        setStatus("complete");
+      if (currentRemainingMs < 0 && status === "running") {
+        setStatus("overtime");
       }
     };
 
@@ -263,7 +260,7 @@ export function useCountdownTimer(
 
   return {
     activeWarning,
-    formattedRemaining: formatDuration(remainingMs),
+    formattedRemaining: formatSignedDuration(remainingMs),
     isFocusFlashing,
     pause,
     phase: getTimerPhase(remainingMs, finalWarningMs),

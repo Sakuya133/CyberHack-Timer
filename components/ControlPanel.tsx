@@ -180,13 +180,13 @@ export function ControlPanel({
   };
 
   const primaryTimerAction =
-    timerControls.status === "running"
+    timerControls.status === "running" || timerControls.status === "overtime"
       ? timerControls.onPause
       : timerControls.status === "paused"
         ? timerControls.onResume
         : timerControls.onStart;
   const primaryTimerLabel =
-    timerControls.status === "running"
+    timerControls.status === "running" || timerControls.status === "overtime"
       ? "Pause"
       : timerControls.status === "paused"
         ? "Resume"

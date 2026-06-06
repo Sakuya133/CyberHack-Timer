@@ -16,10 +16,6 @@ export function PresetButtons({
   currentMinutes,
   onSelectPreset,
 }: PresetButtonsProps) {
-  const customActive = !TIMER_PRESETS.some(
-    (preset) => Math.abs(preset.minutes - currentMinutes) < 0.01,
-  );
-
   return (
     <div className="grid grid-cols-2 gap-2">
       {TIMER_PRESETS.map((preset) => {
@@ -39,16 +35,6 @@ export function PresetButtons({
           </button>
         );
       })}
-      <button
-        type="button"
-        className={`${baseButtonClass} ${
-          customActive ? activeButtonClass : ""
-        }`}
-        onClick={() => onSelectPreset(currentMinutes)}
-      >
-        <span className="block">Custom</span>
-        <span className="block text-xs text-cyan-200/70">Current</span>
-      </button>
     </div>
   );
 }

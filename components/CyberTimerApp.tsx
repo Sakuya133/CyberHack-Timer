@@ -94,6 +94,9 @@ export function CyberTimerApp() {
   const stopwatch = useStopwatch();
   const activeWarning = mode === "timer" ? countdown.activeWarning : null;
   const activeStatus = mode === "timer" ? countdown.status : stopwatch.status;
+  const timerIsActive =
+    countdown.status === "running" || countdown.status === "overtime";
+  const isOvertime = mode === "timer" && countdown.status === "overtime";
   const phase: TimerPhase = mode === "timer" ? countdown.phase : "safe";
   const progressPercent =
     mode === "timer"
@@ -102,7 +105,7 @@ export function CyberTimerApp() {
   const formattedTime =
     mode === "timer" ? countdown.formattedRemaining : stopwatch.formattedElapsed;
   const wakeLockState = useWakeLock(
-    activeStatus === "running" &&
+    (activeStatus === "running" || activeStatus === "overtime") &&
       (mode === "timer" || mode === "stopwatch"),
   );
   const wakeLockLabel = wakeLockLabels[wakeLockState];
@@ -190,7 +193,7 @@ export function CyberTimerApp() {
 
   const runPrimaryAction = useCallback(() => {
     if (mode === "timer") {
-      if (countdown.status === "running") {
+      if (timerIsActive) {
         countdown.pause();
         return;
       }
@@ -215,7 +218,7 @@ export function CyberTimerApp() {
     }
 
     stopwatch.start();
-  }, [countdown, mode, stopwatch]);
+  }, [countdown, mode, stopwatch, timerIsActive]);
 
   const resetActiveMode = useCallback(() => {
     if (mode === "timer") {
@@ -235,7 +238,10 @@ export function CyberTimerApp() {
         return;
       }
 
-      if (mode === "timer" && countdown.status === "running") {
+      if (
+        mode === "timer" &&
+        (countdown.status === "running" || countdown.status === "overtime")
+      ) {
         countdown.pause();
       }
 
@@ -280,7 +286,7 @@ export function CyberTimerApp() {
       <div
         className={`focus-flash-overlay ${
           countdown.isFocusFlashing ? "is-active" : ""
-        }`}
+        } ${isOvertime ? "is-overtime" : ""}`}
         style={focusFlashOverlayStyle}
         aria-hidden="true"
       />
@@ -289,13 +295,12 @@ export function CyberTimerApp() {
           activeWarning={activeWarning}
           displayMode={displayMode}
           formattedTime={formattedTime}
-          mode={mode}
           phase={phase}
           progressPercent={progressPercent}
           sessionTitle={settings.sessionTitle}
           statusText={statusText}
           teamName={settings.teamName}
-          wakeLockLabel={wakeLockLabel}
+          isOvertime={isOvertime}
         />
 
         {!displayMode ? (

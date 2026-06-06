@@ -5,10 +5,21 @@ export const SOUND_MODES = [
 ] as const;
 
 export type AppMode = "timer" | "stopwatch";
-export type RunStatus = "ready" | "running" | "paused" | "complete";
-export type StopwatchStatus = Exclude<RunStatus, "complete">;
+export type RunStatus =
+  | "ready"
+  | "running"
+  | "paused"
+  | "complete"
+  | "overtime";
+export type StopwatchStatus = "ready" | "running" | "paused";
 export type SoundMode = (typeof SOUND_MODES)[number];
-export type TimerPhase = "safe" | "warning" | "danger" | "final" | "complete";
+export type TimerPhase =
+  | "safe"
+  | "warning"
+  | "danger"
+  | "final"
+  | "complete"
+  | "overtime";
 export type WarningKind = "interval" | "final" | "complete";
 
 export interface TimerSettings {
@@ -60,4 +71,5 @@ export const DEFAULT_TIMER_SETTINGS: TimerSettings = {
 
 export const TIMER_PRESETS: TimerPreset[] = [
   { id: "presentation", label: "Presentation", minutes: 25 },
+  { id: "qa", label: "Q & A", minutes: 10 },
 ];

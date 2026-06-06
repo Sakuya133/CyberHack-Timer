@@ -1,22 +1,17 @@
 "use client";
 
-import type {
-  AppMode,
-  TimerPhase,
-  WarningEvent,
-} from "@/types/timer";
+import type { TimerPhase, WarningEvent } from "@/types/timer";
 
 interface TimerDisplayProps {
   activeWarning: WarningEvent | null;
   displayMode: boolean;
   formattedTime: string;
-  mode: AppMode;
+  isOvertime: boolean;
   phase: TimerPhase;
   progressPercent: number;
   sessionTitle: string;
   statusText: string;
   teamName: string;
-  wakeLockLabel: string;
 }
 
 const phaseTextClass: Record<TimerPhase, string> = {
@@ -25,6 +20,7 @@ const phaseTextClass: Record<TimerPhase, string> = {
   danger: "text-orange-200",
   final: "text-red-100",
   complete: "text-red-100",
+  overtime: "text-red-100",
 };
 
 const progressClass: Record<TimerPhase, string> = {
@@ -33,21 +29,27 @@ const progressClass: Record<TimerPhase, string> = {
   danger: "from-orange-400 via-red-400 to-amber-200",
   final: "from-red-500 via-orange-300 to-white",
   complete: "from-red-600 via-white to-red-500",
+  overtime: "from-red-700 via-red-400 to-red-200",
 };
 
 export function TimerDisplay({
   activeWarning,
   displayMode,
   formattedTime,
-  mode,
+  isOvertime,
   phase,
   progressPercent,
   sessionTitle,
   statusText,
   teamName,
-  wakeLockLabel,
 }: TimerDisplayProps) {
-  const timerModeLabel = mode === "timer" ? "TIMER" : "STOPWATCH";
+  const attentionLabel = isOvertime
+    ? "OVERTIME"
+    : activeWarning?.kind === "complete"
+      ? "TIME'S UP"
+      : activeWarning
+        ? `FOCUS FLASH - ${activeWarning.label}`
+        : null;
 
   return (
     <section
@@ -65,12 +67,16 @@ export function TimerDisplay({
         </div>
 
         <div className="relative w-full">
-          {activeWarning ? (
+          {attentionLabel ? (
             <div className="pointer-events-none absolute inset-x-0 -top-5 z-10 flex justify-center sm:-top-7">
-              <span className="rounded-md border border-amber-200 bg-black px-3 py-2 font-display text-xs font-black uppercase text-amber-100 shadow-[0_0_28px_rgba(251,191,36,0.45)] sm:text-sm">
-                {activeWarning.kind === "complete"
-                  ? "TIME'S UP"
-                  : `FOCUS FLASH - ${activeWarning.label}`}
+              <span
+                className={`rounded-md border bg-black px-3 py-2 font-display text-xs font-black uppercase sm:text-sm ${
+                  isOvertime
+                    ? "border-red-200 text-red-100 shadow-[0_0_32px_rgba(248,113,113,0.55)]"
+                    : "border-amber-200 text-amber-100 shadow-[0_0_28px_rgba(251,191,36,0.45)]"
+                }`}
+              >
+                {attentionLabel}
               </span>
             </div>
           ) : null}
@@ -89,18 +95,12 @@ export function TimerDisplay({
         <div className="flex flex-wrap items-center justify-center gap-2">
           <span
             className={`rounded-md border px-4 py-2 font-display text-sm font-black uppercase sm:text-base ${
-              phase === "complete"
+              phase === "complete" || phase === "overtime"
                 ? "border-red-200 bg-red-500/25 text-white"
                 : "border-cyan-300/35 bg-cyan-300/10 text-cyan-100"
             }`}
           >
             {statusText}
-          </span>
-          <span className="rounded-md border border-emerald-300/25 bg-emerald-300/10 px-3 py-2 font-mono text-sm text-emerald-100">
-            {timerModeLabel}
-          </span>
-          <span className="rounded-md border border-slate-500/40 bg-slate-900/60 px-3 py-2 font-mono text-xs text-slate-300 sm:text-sm">
-            {wakeLockLabel}
           </span>
         </div>
 

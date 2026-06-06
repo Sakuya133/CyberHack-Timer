@@ -135,11 +135,24 @@ export function formatDuration(
   ].join(":");
 }
 
+export function formatSignedDuration(
+  ms: number,
+  options: FormatDurationOptions = {},
+): string {
+  const sign = ms < 0 ? "-" : "";
+
+  return `${sign}${formatDuration(Math.abs(ms), options)}`;
+}
+
 export function getTimerPhase(
   remainingMs: number,
   finalWarningMs: number,
 ): TimerPhase {
-  if (remainingMs <= 0) {
+  if (remainingMs < 0) {
+    return "overtime";
+  }
+
+  if (remainingMs === 0) {
     return "complete";
   }
 
@@ -210,6 +223,8 @@ export function getStatusText(status: string): string {
       return "PAUSED";
     case "complete":
       return "TIME'S UP";
+    case "overtime":
+      return "OVERTIME";
     default:
       return "READY";
   }
